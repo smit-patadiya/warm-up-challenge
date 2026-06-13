@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PlatePilot</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f4f5;color:#18181b;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.app{max-width:440px;margin:0 auto;min-height:100vh;background:#fff;display:flex;flex-direction:column;box-shadow:0 0 50px rgba(0,0,0,.05)}
+.bar{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.88);backdrop-filter:saturate(180%) blur(12px);border-bottom:1px solid #ececef;display:flex;align-items:center;gap:11px;padding:11px 16px}
+.mark{width:34px;height:34px;border-radius:10px;background:#18181b;color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.title{font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.1}
+.cap{font-size:12px;color:#71717a}
+.iconbtn{width:34px;height:34px;border:1px solid #ececef;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#18181b;flex:0 0 auto}
+.screen{flex:1;padding:16px;padding-bottom:96px}
+.lbl{font-size:13px;font-weight:600;color:#71717a;margin:18px 2px 8px}
+.lbl.first{margin-top:4px}
+.profrow{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+.profrow::-webkit-scrollbar{display:none}
+.prof{flex:0 0 auto;width:84px;padding:13px 8px;border:1px solid #ececef;border-radius:15px;background:#fff;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;color:#3f3f46}
+.prof.on{background:#18181b;border-color:#18181b;color:#fff}
+.prof span{font-size:12px;font-weight:600}
+.grid2{display:flex;gap:10px}
+.ipt{flex:1;border:1px solid #ececef;border-radius:15px;padding:10px 13px}
+.ipt:focus-within{border-color:#18181b}
+.ipt>span{display:block;font-size:12px;color:#71717a;font-weight:600;margin-bottom:1px}
+.ipt .v{display:flex;align-items:center;font-size:19px;font-weight:700}
+.ipt input{border:0;outline:0;font-size:19px;font-weight:700;width:100%;background:transparent;color:#18181b}
+.full{width:100%;border:1px solid #ececef;border-radius:15px;padding:14px 13px;font-size:16px;outline:0}
+.full:focus{border-color:#18181b}
+.seg{display:flex;background:#f4f4f5;border-radius:13px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;padding:10px;border-radius:10px;font-size:14px;font-weight:600;color:#71717a;cursor:pointer}
+.seg button.on{background:#fff;color:#18181b;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:9px 15px;border:1px solid #ececef;border-radius:999px;background:#fff;font-size:14px;font-weight:500;cursor:pointer;color:#3f3f46}
+.chip.on{background:#18181b;border-color:#18181b;color:#fff}
+.foot{text-align:center;font-size:12px;color:#a1a1aa;margin-top:20px}
+.dock{position:sticky;bottom:0;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-top:1px solid #ececef;padding:12px 16px}
+.primary{width:100%;border:0;border-radius:15px;background:#18181b;color:#fff;padding:15px;font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.primary:active{transform:scale(.99)}.primary:disabled{opacity:.55}
+.card{border:1px solid #ececef;border-radius:17px;padding:15px;margin-bottom:12px}
+.sum{font-size:15px;color:#3f3f46;line-height:1.55}
+.bignum{font-size:27px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.statpill{font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;white-space:nowrap}
+.statpill.ok{background:#ecfdf3;color:#15803d}.statpill.over{background:#fffbeb;color:#b45309}
+.meter{height:9px;background:#f4f4f5;border-radius:999px;overflow:hidden;margin-top:12px}
+.mfill{height:100%;border-radius:999px}.mfill.ok{background:#16a34a}.mfill.over{background:#d97706}
+.sec{font-size:12px;font-weight:700;color:#71717a;text-transform:uppercase;letter-spacing:.04em;margin:0 0 9px;display:flex;align-items:center;gap:7px}
+.todo{list-style:none;margin:0;padding:0}
+.todo li{display:flex;gap:11px;align-items:flex-start;padding:9px 0;border-top:1px solid #f4f4f5;font-size:15px}
+.todo li:first-child{border-top:0}
+.todo input{width:21px;height:21px;accent-color:#18181b;flex:0 0 auto;margin-top:1px;cursor:pointer}
+.todo .done{text-decoration:line-through;color:#a1a1aa}
+.meal{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #f4f4f5}
+.meal:first-child{border-top:0}
+.meal .nm{font-weight:700;font-size:15px}
+.meal .why{font-size:13px;color:#71717a;margin-top:3px;line-height:1.45}
+.meal .tm{font-size:12px;color:#a1a1aa;white-space:nowrap}
+.gline{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #f4f4f5;font-size:15px}
+.gline:first-child{border-top:0}
+.qty{color:#a1a1aa;font-size:13px;font-weight:400}
+.tg{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.tg.have{background:#ecfdf3;color:#15803d}.tg.buy{background:#f4f4f5;color:#52525b}
+.subr{display:flex;align-items:center;gap:7px;padding:8px 0;font-size:14px;border-top:1px solid #f4f4f5;flex-wrap:wrap}
+.subr:first-child{border-top:0}
+.subr .r{font-size:12px;background:#f4f4f5;color:#71717a;padding:2px 9px;border-radius:999px}
+.disc{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:15px;padding:12px 14px;font-size:13px;display:flex;gap:9px;line-height:1.45}
+.err{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:15px;padding:12px;font-size:14px;margin-bottom:12px}
+.load{display:flex;flex-direction:column;align-items:center;gap:13px;color:#71717a;padding:70px 0;font-size:14px}
+.spin{width:26px;height:26px;border:2.5px solid #ececef;border-top-color:#18181b;border-radius:50%;animation:s .7s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="bar">
+    <button class="iconbtn hidden" id="back" aria-label="Back to inputs"></button>
+    <div class="mark" id="mark" aria-hidden="true"></div>
+    <div><div class="title">PlatePilot</div><div class="cap" id="barcap">Cooking to-do, by your day</div></div>
+  </div>
+
+  <div class="screen" id="home">
+    <p class="lbl first">Who's eating?</p>
+    <div class="profrow" id="profrow"></div>
+
+    <div class="grid2" style="margin-top:14px">
+      <div class="ipt"><span>Budget</span><div class="v">₹<input id="budget" type="number" inputmode="numeric" value="200"></div></div>
+      <div class="ipt"><span>People</span><input id="people" type="number" inputmode="numeric" value="1"></div>
+    </div>
+
+    <p class="lbl">How's your day?</p>
+    <div class="seg" id="day">
+      <button data-v="relaxed">Relaxed</button>
+      <button data-v="normal" class="on">Normal</button>
+      <button data-v="hectic">Hectic</button>
+    </div>
+
+    <p class="lbl">Dietary</p>
+    <div class="chips" id="diet">
+      <button class="chip on" data-d="vegetarian">Vegetarian</button>
+      <button class="chip" data-d="vegan">Vegan</button>
+      <button class="chip" data-d="halal">Halal</button>
+      <button class="chip" data-d="jain">Jain</button>
+      <button class="chip" data-d="gluten-free">Gluten-free</button>
+    </div>
+
+    <p class="lbl">Pantry — what you have</p>
+    <input class="full" id="pantry" value="rice, onions" placeholder="rice, onions, dal…">
+
+    <p class="foot">AI by Gemini · estimates in ₹ · made for India</p>
+  </div>
+
+  <div class="screen hidden" id="result"></div>
+
+  <div class="dock"><button class="primary" id="go"></button></div>
+</div>
+
+<script>
+const ICONS={
+ student:'<path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12.5V17c3 2.4 9 2.4 12 0v-4.5"/>',
+ working:'<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect x="3" y="7" width="18" height="13" rx="1.5"/>',
+ elderly:'<circle cx="12" cy="6" r="2.5"/><path d="M7 21v-1a5 5 0 0 1 10 0v1"/>',
+ baby:'<circle cx="12" cy="12" r="9"/><path d="M9 12h.01M15 12h.01"/><path d="M9.5 15.8c1.5 1.2 3.5 1.2 5 0"/>',
+ sick:'<path d="M12 4a2 2 0 0 0-2 2v8.2a4 4 0 1 0 4 0V6a2 2 0 0 0-2-2Z"/>',
+ hat:'<path d="M6 13.9A4 4 0 0 1 7.4 6a5 5 0 0 1 9.2 0 4 4 0 0 1 1.4 7.9V21H6Z"/><path d="M6 17h12"/>',
+ back:'<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',
+ spark:'<path d="M12 3l1.7 4.8L18.5 9.5l-4.8 1.7L12 16l-1.7-4.8L5.5 9.5l4.8-1.7L12 3Z"/>',
+ shop:'<path d="M6 2 4 6v13a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6l-2-4Z"/><path d="M4 6h16"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+ flame:'<path d="M12 2C9 5.5 7 8.5 7 12a5 5 0 0 0 10 0c0-2-1-3.8-2.5-5.5C13.5 7.5 13 7 12 6 11.7 4.8 12 3 12 2Z"/>',
+ edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'
+};
+function ic(n,s){return `<svg viewBox="0 0 24 24" width="${s||18}" height="${s||18}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`}
+
+const PROFILES={
+ student:{label:'Student',short:'Student',icon:'student',budget:200,rule:'cheapest, quick, filling student meals',safe:false},
+ working:{label:'Working professional',short:'Working',icon:'working',budget:300,rule:'fast / prep-ahead / one-pot, lunch portable',safe:false},
+ elderly:{label:'Elderly person',short:'Elderly',icon:'elderly',budget:300,rule:'soft, low-salt, low-oil, well-cooked, easy to digest',safe:true,disc:'General food suggestions, not medical advice — consult a professional.'},
+ baby:{label:'Baby (6-12 months)',short:'Baby',icon:'baby',budget:200,rule:'soft/mashed, single simple ingredients, NO salt, NO sugar, NO honey, no whole nuts',safe:true,disc:'Not infant-nutrition advice — consult a pediatrician. No salt, sugar or honey.'},
+ sick:{label:'Sick / recovering person',short:'Sick',icon:'sick',budget:250,rule:'light, bland, hydrating, warm, easy to digest like khichdi or soup',safe:true,disc:'General suggestions, not medical advice — see a doctor if symptoms persist.'}
+};
+let profile='student', diets=['vegetarian'], dayv='normal', view='home';
+
+const DEMO={plan:{
+ breakfast:{name:'Poha',timeMins:10,ingredients:[{name:'Poha',qty:'1 cup',approxCost:12},{name:'Onion',qty:'1',approxCost:0},{name:'Peanuts',qty:'2 tbsp',approxCost:8}],steps:['Rinse poha','Temper peanuts + onion','Toss in poha'],rationale:'Cheap, quick, uses pantry onions'},
+ lunch:{name:'Veg pulao',timeMins:20,ingredients:[{name:'Rice',qty:'1 cup',approxCost:0},{name:'Mixed vegetables',qty:'1 cup',approxCost:25},{name:'Onion',qty:'1',approxCost:0}],steps:['Saute onion + veg','Add rice + water','Pressure cook 2 whistles'],rationale:'One-pot, filling, about ₹35'},
+ dinner:{name:'Dal khichdi',timeMins:25,ingredients:[{name:'Rice',qty:'1/2 cup',approxCost:0},{name:'Moong dal',qty:'1/2 cup',approxCost:18},{name:'Tomato',qty:'1',approxCost:8}],steps:['Wash rice + dal','Add tomato + spices','Pressure cook 3 whistles'],rationale:'High protein, low cost, comforting'}},
+ substitutions:[{ingredient:'Paneer',alt:'Tofu',reason:'cheaper'},{ingredient:'Ghee',alt:'Refined oil',reason:'cheaper'}],
+ summary:'Demo plan — a budget-friendly vegetarian day for one. Deploy with a Gemini key for live AI plans.'};
+
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+
+$('mark').innerHTML=ic('hat',20);
+$('back').innerHTML=ic('back',20);
+$('profrow').innerHTML=Object.entries(PROFILES).map(([k,p])=>`<button class="prof${k==='student'?' on':''}" data-p="${k}">${ic(p.icon,22)}<span>${p.short}</span></button>`).join('');
+
+$('profrow').onclick=e=>{const b=e.target.closest('.prof');if(!b)return;
+ [...$('profrow').children].forEach(x=>x.classList.remove('on'));b.classList.add('on');
+ profile=b.dataset.p;$('budget').value=PROFILES[profile].budget;};
+$('diet').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;b.classList.toggle('on');
+ diets=[...document.querySelectorAll('#diet .chip.on')].map(x=>x.dataset.d);};
+$('day').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ [...$('day').children].forEach(x=>x.classList.remove('on'));b.classList.add('on');dayv=b.dataset.v;};
+
+function setView(v){view=v;
+ $('home').classList.toggle('hidden',v==='result');
+ $('result').classList.toggle('hidden',v==='home');
+ $('back').classList.toggle('hidden',v==='home');
+ $('barcap').textContent=v==='home'?'Cooking to-do, by your day':'Your plan for today';
+ $('go').innerHTML=v==='home'?ic('spark')+' Generate plan':ic('edit')+' Edit inputs';
+ window.scrollTo({top:0,behavior:'smooth'});}
+$('back').onclick=()=>setView('home');
+$('go').onclick=()=>view==='home'?generate():setView('home');
+
+function deriveGrocery(plan,pantryStr){
+ const have=pantryStr.toLowerCase().split(',').map(s=>s.trim()).filter(Boolean);
+ const map={};
+ ['breakfast','lunch','dinner'].forEach(k=>{(plan[k]?.ingredients||[]).forEach(i=>{
+   const key=(i.name||'').toLowerCase().trim();if(!key)return;
+   const owned=have.some(h=>key.includes(h)||h.includes(key));
+   if(map[key]){map[key].qty+=' + '+(i.qty||'');map[key].approxCost+=owned?0:(+i.approxCost||0);}
+   else map[key]={item:i.name,qty:i.qty||'',approxCost:owned?0:(+i.approxCost||0),have:owned};
+ })});
+ return Object.values(map);}
+function computeBudget(g,limit){const total=Math.round(g.filter(x=>!x.have).reduce((s,x)=>s+x.approxCost,0));
+ const feasible=total<=limit;return{total,limit,feasible,overBy:feasible?0:total-limit};}
+function tItem(t){return `<li><input type="checkbox" onchange="this.nextElementSibling.classList.toggle('done',this.checked)"><span>${esc(t)}</span></li>`}
+
+function render(data,errMsg){
+ const grocery=deriveGrocery(data.plan,$('pantry').value), budget=+$('budget').value||200;
+ const b=computeBudget(grocery,budget), p=PROFILES[profile];
+ const meals=[['Breakfast','breakfast'],['Lunch','lunch'],['Dinner','dinner']];
+ const buy=grocery.filter(g=>!g.have), pct=Math.min(100,Math.round(b.total/Math.max(b.limit,1)*100));
+ const cls=b.feasible?'ok':'over';
+ let shop=buy.length?buy.map(g=>tItem('Buy '+g.item+(g.approxCost?' — ₹'+g.approxCost:''))).join(''):tItem('Nothing to buy — pantry covers it');
+ let cook=meals.map(([l,k])=>{const m=data.plan[k];return m?tItem(l+': cook '+m.name+' ('+m.timeMins+' min)'):''}).join('');
+ let mealCards=meals.map(([l,k])=>{const m=data.plan[k];if(!m)return'';
+   return `<div class="meal"><div><div class="nm">${l} · ${esc(m.name)}</div><div class="why">${esc(m.rationale||'')}</div></div><div class="tm">${esc(m.timeMins)} min</div></div>`}).join('');
+ let groc=grocery.map(g=>`<div class="gline"><span>${esc(g.item)} <span class="qty">${esc(g.qty)}</span></span>${g.have?'<span class="tg have">have</span>':'<span class="tg buy">₹'+g.approxCost+'</span>'}</div>`).join('');
+ let subs=(data.substitutions||[]).map(s=>`<div class="subr"><span>${esc(s.ingredient)}</span> → <b>${esc(s.alt)}</b><span class="r">${esc(s.reason)}</span></div>`).join('');
+ $('result').innerHTML=
+  (errMsg?`<div class="err">${esc(errMsg)}</div>`:'')+
+  `<div class="card"><p class="sum" style="margin:0">${esc(data.summary||'')}</p></div>`+
+  `<div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><div class="bignum">₹${b.total}</div><div style="font-size:13px;color:#71717a;margin-top:3px">of ₹${b.limit} budget</div></div><span class="statpill ${cls}">${b.feasible?'Within budget':'Over by ₹'+b.overBy}</span></div><div class="meter"><div class="mfill ${cls}" style="width:${pct}%"></div></div></div>`+
+  `<div class="card"><div class="sec">${ic('shop',15)} Shop</div><ul class="todo">${shop}</ul><div class="sec" style="margin-top:16px">${ic('flame',15)} Cook</div><ul class="todo">${cook}</ul></div>`+
+  `<div class="card"><div class="sec">Meal plan</div>${mealCards}</div>`+
+  `<div class="card"><div class="sec">Grocery list</div>${groc}</div>`+
+  (subs?`<div class="card"><div class="sec">Substitutions</div>${subs}</div>`:'')+
+  (p.safe&&p.disc?`<div class="disc">${ic('edit',16)}<span>${esc(p.disc)}</span></div>`:'');
+}
+
+async function generate(){
+ const go=$('go');go.disabled=true;
+ const body={profileLabel:PROFILES[profile].label,profileRule:PROFILES[profile].rule,
+   budget:+$('budget').value||200,people:+$('people').value||1,pantry:$('pantry').value.trim(),diet:diets.join(', '),day:dayv};
+ setView('result');
+ $('result').innerHTML='<div class="load"><div class="spin"></div>Cooking up your plan…</div>';
+ try{
+   const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+   if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.error||('HTTP '+r.status));}
+   render(await r.json());
+ }catch(err){render(DEMO,'Live AI unavailable ('+err.message+') — showing demo plan.');}
+ finally{go.disabled=false;}
+}
+setView('home');
+</script>
+</body>
+</html>
