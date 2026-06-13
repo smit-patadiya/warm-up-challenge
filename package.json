@@ -3,5 +3,6 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "PlatePilot — an AI cooking to-do list that builds a personal meal plan, grocery list, substitutions and budget check from the user's profile and day."
+  "description": "PlatePilot — an AI cooking to-do list that builds a personal meal plan, grocery list, substitutions and budget check from the user's profile and day.",
+  "engines": { "node": ">=18" }
 }
